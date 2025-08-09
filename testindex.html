@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+
+  <title>Project Mangment</title>
+  <style>
+   body{
+    background-color: #f3f3f3;
+   }
+   .projectsListSection, .addProjectSecrion{
+    background-color: #e9ebb7;
+    border-radius: 20px;
+    padding: 20px;
+    margin: 30px;
+   }
+button {
+      padding: 10px;
+      margin: 5px;
+      font-size: 16px;
+      background-color: #000000;
+      border: none;
+      color: #e9ebb7;
+      border-radius: 10px;
+    }
+    button:hover{
+      background-color: #e9ebb7;
+      border: #b3b576;
+      color: #000000;
+    }
+    .project, .task {
+      margin: 15px 0;
+    }
+    .task-list {
+      margin-top: 20px;
+    }
+    .task-button {
+      margin-left: 10px;
+    }
+
+    .project-header {
+  display: flex;
+  align-items: center; 
+  justify-content: space-between; 
+}
+  </style>
+</head>
+<body>
+
+  <h1 style="text-align: center; font-size: 48px;">Project Mangment</h1>
+
+  <div class="container">
+    <div class="addProjectSecrion">
+      <div class="form-group">
+        <label for="projectName">Project Title</label>
+        <input type="text" class="form-control" id="projectName" placeholder="Enter project title">
+      </div>
+  
+      <div class="form-group">
+        <label for="projectDescription">Project Description</label>
+        <textarea class="form-control" id="projectDescription" rows="5" placeholder="Enter project description"></textarea>
+      </div>
+  
+      <div class="form-group" style="text-align: center;">
+        <button type="button" class="button" onclick="createProject()">Add Project</button>
+      </div>
+    </div>
+  </div>
+  
+</div>
+
+<div class="container">
+
+  <div class="projectsListSection">
+  <div id="projectsList"></div>
+</div>
+</div>
+  <script>
+
+    //for localstorage
+    let projects = [];
+
+
+    function loadFromLocalStorage() {
+      const savedProjects = JSON.parse(localStorage.getItem('projects'));
+      if (savedProjects) {
+        projects = savedProjects;
+        renderProjects();
+      }
+    }
+
+
+    function saveToLocalStorage() {
+      localStorage.setItem('projects', JSON.stringify(projects));
+    }
+
+
+    function createProject() {
+      const projectName = document.getElementById('projectName').value;
+      const projectDescription = document.getElementById('projectDescription').value;
+
+      if (projectName && projectDescription) {
+        const projectId = projects.length + 1;
+        const newProject = { id: projectId, name: projectName, description: projectDescription, tasks: [] };
+        projects.push(newProject);
+        saveToLocalStorage();
+        renderProjects();
+      }
+    }
+
+
+    function renderProjects() {
+      const projectsList = document.getElementById('projectsList');
+      projectsList.innerHTML = '';
+
+      projects.forEach(project => {
+        const projectElement = document.createElement('div');
+        projectElement.className = 'project';
+
+        projectElement.innerHTML = `
+         <div class="project-header">
+    <h3>${project.name}</h3>
+    <button onclick="showTaskForm(${project.id})">Add task</button>
+  </div>
+      <p>${project.description}</p>
+  <div class="task-list" id="tasksForProject${project.id}"></div>
+  <hr>
+        `;
+        
+        projectsList.appendChild(projectElement);
+
+        renderTasks(project.id); 
+      });
+    }
+
+
+    function showTaskForm(projectId) {
+      const taskName = prompt("Task:");
+      const dueDate = prompt("Due Date (YYYY-MM-DD):");
+      if (taskName && dueDate) {
+        const newTask = { taskId: Date.now(), name: taskName, dueDate: dueDate, status: 'pending' };
+        const project = projects.find(p => p.id === projectId);
+        project.tasks.push(newTask);
+        saveToLocalStorage();
+        renderTasks(projectId);
+      }
+    }
+
+
+    function renderTasks(projectId) {
+      const tasksContainer = document.getElementById(`tasksForProject${projectId}`);
+      tasksContainer.innerHTML = '';
+
+      const project = projects.find(p => p.id === projectId);
+
+      project.tasks.forEach(task => {
+        const taskElement = document.createElement('div');
+        taskElement.className = 'task';
+        taskElement.innerHTML = `
+          <div class="project-header">
+  <span>• ${task.name} - ${task.dueDate} - ${task.status}</span> <!-- إضافة نقطة يدويًا -->
+  <button class="task-button" onclick="toggleTaskStatus(${projectId}, ${task.taskId})">
+    change status 
+  </button>
+</div>
+
+        `;
+        tasksContainer.appendChild(taskElement);
+      });
+    }
+
+
+    function toggleTaskStatus(projectId, taskId) {
+      const project = projects.find(p => p.id === projectId);
+      const task = project.tasks.find(t => t.taskId === taskId);
+      task.status = task.status === 'pending' ? 'done' : 'pending';
+      saveToLocalStorage();
+      renderTasks(projectId);
+    }
+
+
+    loadFromLocalStorage();
+
+  </script>
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.2/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+</body>
+</html>
